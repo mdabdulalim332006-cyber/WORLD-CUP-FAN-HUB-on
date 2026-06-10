@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIFA World Cup Fan Hub</title>
+  
+  <!-- Tailwind CSS CDN for styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- SweetAlert2 for modern popups -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+          },
+          colors: {
+            dark: {
+              950: '#070a13',
+              900: '#0f1423',
+              800: '#182037',
+              700: '#222d4a',
+            },
+            gold: {
+              DEFAULT: '#d4af37',
+              hover: '#f3cd4e',
+            },
+            crimson: '#8a1538', // Qatari Maroon inspired
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Smooth transitions and scroll behavior */
+    html {
+      scroll-behavior: smooth;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #0f1423;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #222d4a;
+      border-radius: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+    .active-nav {
+      color: #d4af37;
+      border-bottom: 2px solid #d4af37;
+    }
+    @media (max-width: 768px) {
+      .active-nav-mobile {
+        color: #d4af37;
+        transform: translateY(-4px);
+      }
+    }
+    
+    /* Custom Styling for Google Translate Widget to blend with dark mode */
+    .goog-te-gadget-simple {
+      background-color: #182037 !important;
+      border: 1px solid #222d4a !important;
+      padding: 4px 8px !important;
+      border-radius: 9999px !important;
+      font-size: 11px !important;
+      color: #f1f5f9 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+    .goog-te-gadget-simple img {
+      display: none !important;
+    }
+    .goog-te-gadget-simple span {
+      color: #f1f5f9 !important;
+    }
+    .goog-te-banner-frame {
+      display: none !important;
+    }
+    body {
+      top: 0px !important;
+    }
+  </style>
+</head>
+<body class="bg-dark-950 text-slate-100 min-h-screen font-sans flex flex-col custom-scrollbar">
+
+  <!-- Splash / Auth Screen (Displayed if user is logged out) -->
+  <div id="auth-screen" class="fixed inset-0 bg-dark-950 z-50 flex flex-col justify-center items-center px-4">
+    <div class="text-center max-w-md w-full bg-dark-900 p-8 rounded-2xl border border-dark-800 shadow-2xl">
+      <div class="w-24 h-24 bg-crimson rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-crimson/50">
+        <i class="fa-solid fa-trophy text-4xl text-gold"></i>
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tight mb-2 text-white">WORLD CUP <span class="text-gold">FAN HUB</span></h1>
+      <p id="auth-splash-desc" class="text-slate-400 mb-8 text-sm" data-i18n="auth_desc">Predict matches, vote in polls, play live quizzes, and climb the leaderboard with fans worldwide!</p>
+      
+      <button id="btn-login" class="w-full flex items-center justify-center gap-3 bg-white text-dark-950 hover:bg-slate-100 font-semibold py-3 px-6 rounded-xl transition duration-300 shadow-lg">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5" alt="Google logo">
+        <span data-i18n="auth_btn">Continue with Google</span>
+      </button>
+      <div class="mt-6 text-xs text-slate-500" data-i18n="auth_secured">
+        Secured by Firebase Authentication
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application Layout -->
+  <div id="app-layout" class="hidden flex-1 flex flex-col pb-20 md:pb-0">
+    
+    <!-- Top Header -->
+    <header class="bg-dark-900 border-b border-dark-800 sticky top-0 z-40 px-4 py-3 shadow-md">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-futbol text-gold text-2xl animate-spin-slow"></i>
+          <span class="font-bold text-lg tracking-wider text-white">FAN<span class="text-gold">HUB</span></span>
+        </div>
+        
+        <!-- Desktop Nav -->
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium">
+          <button data-target="home" data-i18n="nav_home" class="nav-link py-1 hover:text-gold transition">Home</button>
+          <button data-target="schedule" data-i18n="nav_matches" class="nav-link py-1 hover:text-gold transition">Matches & Predictions</button>
+          <button data-target="standings" data-i18n="nav_standings" class="nav-link py-1 hover:text-gold transition">Standings</button>
+          <button data-target="polls" data-i18n="nav_polls" class="nav-link py-1 hover:text-gold transition">Polls</button>
+          <button data-target="fanwall" data-i18n="nav_fanwall" class="nav-link py-1 hover:text-gold transition">Fan Wall</button>
+          <button data-target="quiz" data-i18n="nav_quiz" class="nav-link py-1 hover:text-gold transition">Quiz</button>
+          <button data-target="leaderboard" data-i18n="nav_leaderboard" class="nav-link py-1 hover:text-gold transition">Leaderboard</button>
+        </nav>
+
+        <!-- Multi-language controls & profile -->
+        <div class="flex items-center gap-2 sm:gap-4 ml-auto lg:ml-0">
+          
+          <!-- Native 5-Language Dropdown Selection -->
+          <div class="relative">
+            <select id="lang-selector" class="bg-dark-800 text-slate-200 text-xs font-semibold py-1.5 px-3 rounded-full border border-dark-700 focus:outline-none cursor-pointer hover:bg-dark-700 transition">
+              <option value="en">English 🇺🇸</option>
+              <option value="bn">বাংলা 🇧🇩</option>
+              <option value="es">Español 🇪🇸</option>
+              <option value="ar">العربية 🇸🇦</option>
+              <option value="fr">Français 🇫🇷</option>
+            </select>
+          </div>
+
+          <!-- Google Auto-Translator Element Widget -->
+          <div id="google_translate_element" class="scale-90 sm:scale-100 hidden sm:block"></div>
+
+          <!-- Profile Quick Action -->
+          <button data-target="profile" class="nav-link flex items-center gap-2 bg-dark-800 hover:bg-dark-700 py-1.5 px-3 rounded-full border border-dark-700 transition">
+            <img id="user-avatar" class="w-6 h-6 rounded-full border border-gold" src="" alt="User profile">
+            <span id="user-display-name" class="text-xs font-semibold max-w-[80px] truncate hidden sm:inline">User</span>
+          </button>
+
+          <!-- Admin Seeding Panel Button -->
+          <button id="admin-seed-btn" class="hidden bg-crimson hover:bg-rose-800 text-white text-xs py-1.5 px-3 rounded-full transition font-semibold">
+            <i class="fa-solid fa-screwdriver-wrench"></i> Admin
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Dynamic Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+      
+      <!-- Section: Home -->
+      <section id="sec-home" class="app-section space-y-6">
+        <!-- Hero Banner -->
+        <div class="relative bg-gradient-to-r from-crimson to-dark-900 rounded-2xl p-6 md:p-8 overflow-hidden border border-dark-800 shadow-xl">
+          <div class="relative z-10 max-w-lg">
+            <span data-i18n="hero_tag" class="bg-gold text-dark-950 font-bold text-xs uppercase px-2.5 py-1 rounded-full">FIFA World Cup Fan Station</span>
+            <h2 data-i18n="hero_title" class="text-2xl md:text-4xl font-extrabold text-white mt-3 leading-tight">Predict Scores & Dominate the Leaderboard</h2>
+            <p id="hero-desc" data-i18n="hero_desc" class="text-slate-300 mt-2 text-sm">Join football fans across the globe. Vote on interactive matches, share banter on the wall, and test your historical expertise.</p>
+            <button onclick="switchSection('schedule')" data-i18n="hero_btn" class="mt-5 bg-gold hover:bg-gold-hover text-dark-950 font-bold text-sm px-5 py-2.5 rounded-xl transition shadow-lg">Predict Now</button>
+          </div>
+          <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none">
+            <i class="fa-solid fa-futbol text-9xl -mr-10 -mb-10 text-white"></i>
+          </div>
+        </div>
+
+        <!-- Dashboard Widgets -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Quick Profile Card -->
+          <div class="bg-dark-900 p-5 rounded-2xl border border-dark-800 flex flex-col justify-between">
+            <div class="flex items-center gap-4">
+              <img id="home-user-avatar" class="w-14 h-14 rounded-full border-2 border-gold" src="" alt="">
+              <div>
+                <h4 id="home-user-name" class="font-bold text-lg text-white">Username</h4>
+                <p data-i18n="user_role" class="text-xs text-slate-400">Global Competitor</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-4 pt-4 border-t border-dark-800 text-center">
+              <div class="bg-dark-950 p-2.5 rounded-xl border border-dark-800">
+                <span data-i18n="stat_points" class="text-xs text-slate-400 block">Total Points</span>
+                <span id="home-user-points" class="font-bold text-lg text-gold">0</span>
+              </div>
+              <div class="bg-dark-950 p-2.5 rounded-xl border border-dark-800">
+                <span data-i18n="stat_rank" class="text-xs text-slate-400 block">Rank</span>
+                <span id="home-user-rank" class="font-bold text-lg text-slate-200">N/A</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Featured Matches Carousel / Mini-Widget -->
+          <div class="bg-dark-900 p-5 rounded-2xl border border-dark-800 flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="font-bold text-white text-sm tracking-wide uppercase flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> <span data-i18n="next_match">Next Match</span>
+              </h3>
+              <button onclick="switchSection('schedule')" data-i18n="view_all" class="text-xs text-gold hover:underline">View All</button>
+            </div>
+            <div id="home-featured-match" class="bg-dark-950 p-4 rounded-xl border border-dark-800 text-center flex flex-col justify-center flex-1">
+              <span class="text-xs text-slate-500">No upcoming matches scheduled.</span>
+            </div>
+          </div>
+
+          <!-- Latest Fan Message -->
+          <div class="bg-dark-900 p-5 rounded-2xl border border-dark-800 flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="font-bold text-white text-sm tracking-wide uppercase flex items-center gap-2">
+                <i class="fa-solid fa-comments text-amber-500"></i> <span data-i18n="fan_banter">Fan Banter</span>
+              </h3>
+              <button onclick="switchSection('fanwall')" data-i18n="wall" class="text-xs text-gold hover:underline">Wall</button>
+            </div>
+            <div id="home-latest-message" class="bg-dark-950 p-3.5 rounded-xl border border-dark-800 italic text-sm text-slate-300 flex-1 flex items-center justify-center">
+              "Quiet wall... Start the conversation!"
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Match Schedule & Predictions -->
+      <section id="sec-schedule" class="app-section space-y-6 hidden">
+        <div class="flex justify-between items-center border-b border-dark-800 pb-4">
+          <div>
+            <h2 data-i18n="match_schedule" class="text-2xl font-bold text-white">Match Schedule & Predictions</h2>
+            <p data-i18n="match_subtitle" class="text-sm text-slate-400">Lock in your predictions before kickoff! (Exact match = 3pts, Winner/Draw = 1pt)</p>
+          </div>
+        </div>
+
+        <!-- Matches Render Area -->
+        <div id="matches-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="col-span-full py-8 text-center text-slate-400">Loading matches...</div>
+        </div>
+      </section>
+
+      <!-- Section: Standings -->
+      <section id="sec-standings" class="app-section space-y-6 hidden">
+        <div>
+          <h2 data-i18n="points_table" class="text-2xl font-bold text-white">Points Table</h2>
+          <p data-i18n="points_subtitle" class="text-sm text-slate-400">Official Group Standings. Keep track of the tables as matches conclude.</p>
+        </div>
+
+        <div id="standings-tables-container" class="space-y-8">
+          <div class="py-8 text-center text-slate-400">Loading standings...</div>
+        </div>
+      </section>
+
+      <!-- Section: Polls -->
+      <section id="sec-polls" class="app-section space-y-6 hidden">
+        <div>
+          <h2 data-i18n="fan_polls" class="text-2xl font-bold text-white">Fan Polls</h2>
+          <p data-i18n="polls_subtitle" class="text-sm text-slate-400">Make your voice heard! Vote once per poll and check out dynamic insights.</p>
+        </div>
+
+        <div id="polls-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="col-span-full py-8 text-center text-slate-400">Loading polls...</div>
+        </div>
+      </section>
+
+      <!-- Section: Fan Wall -->
+      <section id="sec-fanwall" class="app-section space-y-4 hidden">
+        <div>
+          <h2 data-i18n="fanwall_title" class="text-2xl font-bold text-white">Fan Wall</h2>
+          <p data-i18n="fanwall_subtitle" class="text-sm text-slate-400">Live chat room. Share match reactions, predictions, and banter with global fans.</p>
+        </div>
+
+        <div class="bg-dark-900 border border-dark-800 rounded-2xl flex flex-col h-[500px] overflow-hidden">
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar flex flex-col-reverse">
+            <!-- Messages load here -->
+          </div>
+          
+          <!-- Message Composer Form -->
+          <form id="fan-message-form" class="p-3 bg-dark-950 border-t border-dark-800 flex gap-2">
+            <input id="chat-input" type="text" maxlength="250" autocomplete="off" placeholder="Post a response... Keep it clean!" class="flex-1 bg-dark-900 border border-dark-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-gold placeholder-slate-500">
+            <button type="submit" class="bg-gold hover:bg-gold-hover text-dark-950 font-bold px-5 py-2.5 rounded-xl transition duration-200 flex items-center justify-center">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Section: Quiz -->
+      <section id="sec-quiz" class="app-section space-y-6 hidden">
+        <div>
+          <h2 data-i18n="quiz_title" class="text-2xl font-bold text-white">World Cup Quiz Challenge</h2>
+          <p data-i18n="quiz_subtitle" class="text-sm text-slate-400">Test your legendary knowledge. Get points added directly to your Hub ranking (+5 points per answer).</p>
+        </div>
+
+        <div class="max-w-xl mx-auto bg-dark-900 border border-dark-800 rounded-2xl p-6 shadow-xl" id="quiz-container">
+          <div id="quiz-start-view" class="text-center py-6">
+            <div class="w-20 h-20 bg-dark-800 rounded-full flex items-center justify-center mx-auto mb-4 border border-dark-700">
+              <i class="fa-solid fa-brain text-gold text-3xl"></i>
+            </div>
+            <h3 data-i18n="quiz_intro" class="text-xl font-bold text-white mb-2">Are you a true football expert?</h3>
+            <p data-i18n="quiz_points" class="text-slate-400 text-sm mb-6">You will answer 5 trivia questions. Every correct answer earns you 5 points on the Leaderboard. You can repeat it, but points are only rewarded on your highest score!</p>
+            <button id="btn-start-quiz" data-i18n="quiz_start_btn" class="bg-gold hover:bg-gold-hover text-dark-950 font-bold px-6 py-3 rounded-xl transition shadow-lg">Start Quiz Challenge</button>
+          </div>
+
+          <div id="quiz-question-view" class="hidden space-y-6">
+            <div class="flex justify-between items-center text-xs text-slate-400 uppercase font-bold tracking-wide">
+              <span>Question <span id="quiz-current-num">1</span> of 5</span>
+              <span class="text-gold" id="quiz-timer">Timer: 15s</span>
+            </div>
+            <div class="w-full bg-dark-950 h-2 rounded-full overflow-hidden">
+              <div id="quiz-progress-bar" class="bg-gold h-full transition-all duration-300" style="width: 20%;"></div>
+            </div>
+            <h3 id="quiz-question-text" class="text-lg font-bold text-white">What country won the 2022 FIFA World Cup?</h3>
+            <div id="quiz-options-list" class="grid grid-cols-1 gap-3">
+              <!-- Dynamically populated buttons -->
+            </div>
+          </div>
+
+          <div id="quiz-result-view" class="hidden text-center py-6">
+            <div id="quiz-result-icon" class="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-500/20">
+              <i class="fa-solid fa-circle-check text-emerald-500 text-3xl"></i>
+            </div>
+            <h3 data-i18n="quiz_completed" class="text-2xl font-extrabold text-white mb-1">Challenge Completed!</h3>
+            <p id="quiz-score-text" class="text-slate-300 text-sm mb-6">You scored 4 out of 5 correct!</p>
+            <div class="bg-dark-950 p-4 rounded-xl border border-dark-800 max-w-xs mx-auto mb-6">
+              <span data-i18n="points_earned" class="text-xs text-slate-400 uppercase block font-bold">Points Earned</span>
+              <span id="quiz-points-added" class="text-2xl font-extrabold text-gold">+20 Points</span>
+            </div>
+            <button id="btn-restart-quiz" data-i18n="try_again" class="bg-dark-800 hover:bg-dark-700 text-slate-200 border border-dark-700 px-5 py-2.5 rounded-xl text-sm transition font-semibold">Try Again</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Leaderboard -->
+      <section id="sec-leaderboard" class="app-section space-y-6 hidden">
+        <div class="text-center md:text-left">
+          <h2 data-i18n="leaderboard_title" class="text-2xl font-bold text-white">Global Leaderboard</h2>
+          <p data-i18n="leaderboard_subtitle" class="text-sm text-slate-400">Compete with football minds globally. Ranks adjust automatically.</p>
+        </div>
+
+        <!-- Top 3 Podiums -->
+        <div id="podium-container" class="grid grid-cols-3 gap-2 md:gap-4 max-w-xl mx-auto pt-8 pb-4 items-end">
+          <!-- Dynamic Podium Elements -->
+        </div>
+
+        <!-- Standard Leaderboard Table -->
+        <div class="bg-dark-900 border border-dark-800 rounded-2xl overflow-hidden shadow-lg">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-dark-950/50 border-b border-dark-800 text-xs font-bold text-slate-400 uppercase">
+                  <th class="py-3 px-4" data-i18n="rank">Rank</th>
+                  <th class="py-3 px-4" data-i18n="user">User</th>
+                  <th class="py-3 px-4 text-center" data-i18n="predictions_made">Predictions Made</th>
+                  <th class="py-3 px-4 text-right" data-i18n="total_score">Total Points</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-rows">
+                <tr>
+                  <td colspan="4" class="py-8 text-center text-slate-400">Loading rankings...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: User Profile -->
+      <section id="sec-profile" class="app-section space-y-6 hidden">
+        <div>
+          <h2 data-i18n="profile_title" class="text-2xl font-bold text-white">Your Profile Hub</h2>
+          <p data-i18n="profile_subtitle" class="text-sm text-slate-400">Track and view your statistics, scores, achievements, and session settings.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 text-center">
+            <img id="profile-card-avatar" class="w-24 h-24 rounded-full border-4 border-gold mx-auto mb-4" src="" alt="">
+            <h3 id="profile-card-name" class="text-xl font-bold text-white">Loading User</h3>
+            <p id="profile-card-email" class="text-xs text-slate-500 mb-6">loading@email.com</p>
+            <button id="btn-logout" class="bg-crimson hover:bg-rose-800 text-white font-semibold text-sm px-6 py-2.5 rounded-xl transition w-full shadow-lg">
+              <i class="fa-solid fa-right-from-bracket mr-2"></i> <span data-i18n="logout">Log Out</span>
+            </button>
+          </div>
+
+          <div class="md:col-span-2 bg-dark-900 border border-dark-800 rounded-2xl p-6 space-y-6">
+            <h3 data-i18n="summary" class="text-lg font-bold text-white border-b border-dark-800 pb-3">Competitor Summary</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div class="bg-dark-950 p-4 rounded-xl border border-dark-800 text-center">
+                <span data-i18n="predictions_played" class="text-xs text-slate-400 block mb-1">Predictions Played</span>
+                <span id="profile-stats-predictions" class="text-2xl font-extrabold text-white">0</span>
+              </div>
+              <div class="bg-dark-950 p-4 rounded-xl border border-dark-800 text-center">
+                <span data-i18n="quiz_highscore" class="text-xs text-slate-400 block mb-1">Quiz High Score</span>
+                <span id="profile-stats-quiz" class="text-2xl font-extrabold text-white">0%</span>
+              </div>
+              <div class="bg-dark-950 p-4 rounded-xl border border-dark-800 text-center col-span-2 sm:col-span-1">
+                <span data-i18n="stat_points" class="text-xs text-slate-400 block mb-1">Total Score Points</span>
+                <span id="profile-stats-points" class="text-2xl font-extrabold text-gold">0</span>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <h4 data-i18n="security_status" class="text-sm font-bold text-white">Verified Security Status</h4>
+              <div class="flex items-center gap-3 bg-dark-950 p-3.5 rounded-xl border border-dark-800">
+                <i class="fa-solid fa-shield-halved text-emerald-500 text-lg"></i>
+                <div>
+                  <div data-i18n="secure_desc" class="text-xs font-semibold text-slate-200">Session Securely Authenticated</div>
+                  <div class="text-[10px] text-slate-500">Your profile details and predictions are safely linked to your Google ID inside Firestore database.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Mobile Tab Bar (Shows on screens < 768px) -->
+    <footer class="md:hidden fixed bottom-0 left-0 right-0 bg-dark-900 border-t border-dark-800 px-2 py-2 flex justify-around items-center z-40 shadow-2xl">
+      <button data-target="home" class="nav-link flex flex-col items-center gap-1 text-[10px] font-medium py-1 w-12 text-slate-400 transition-all">
+        <i class="fa-solid fa-house text-lg"></i>
+        <span data-i18n="nav_home">Home</span>
+      </button>
+      <button data-target="schedule" class="nav-link flex flex-col items-center gap-1 text-[10px] font-medium py-1 w-12 text-slate-400 transition-all">
+        <i class="fa-solid fa-calendar text-lg"></i>
+        <span data-i18n="nav_matches">Matches</span>
+      </button>
+      <button data-target="polls" class="nav-link flex flex-col items-center gap-1 text-[10px] font-medium py-1 w-12 text-slate-400 transition-all">
+        <i class="fa-solid fa-square-poll-vertical text-lg"></i>
+        <span data-i18n="nav_polls">Polls</span>
+      </button>
+      <button data-target="fanwall" class="nav-link flex flex-col items-center gap-1 text-[10px] font-medium py-1 w-12 text-slate-400 transition-all">
+        <i class="fa-solid fa-comments text-lg"></i>
+        <span data-i18n="nav_fanwall">Banter</span>
+      </button>
+      <button data-target="leaderboard" class="nav-link flex flex-col items-center gap-1 text-[10px] font-medium py-1 w-12 text-slate-400 transition-all">
+        <i class="fa-solid fa-ranking-star text-lg"></i>
+        <span data-i18n="nav_leaderboard">Ranks</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="admin-modal" class="fixed inset-0 bg-black/80 z-50 hidden flex justify-center items-center p-4">
+    <div class="bg-dark-900 border border-dark-800 w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl">
+      <div class="p-4 bg-crimson border-b border-dark-800 flex justify-between items-center">
+        <h3 class="font-bold text-white"><i class="fa-solid fa-screwdriver-wrench mr-2"></i> <span data-i18n="admin_control">Admin Control Room</span></h3>
+        <button onclick="toggleAdminModal(false)" class="text-white hover:text-slate-300 text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
+        <!-- Seed Initial Matches & Standings -->
+        <div class="bg-dark-950 p-4 rounded-xl border border-dark-800 space-y-3">
+          <h4 data-i18n="database_init" class="text-sm font-semibold text-white">Database Initialization</h4>
+          <p data-i18n="seed_desc" class="text-xs text-slate-400">If your Firebase database is fresh and completely empty, push this seed to instantly mock matches, initial standings tables, and dynamic polls!</p>
+          <button id="btn-seed-db" data-i18n="seed_btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs py-2 px-4 rounded-lg transition font-semibold">
+            Seed Sample Data (Matches, Stands, Polls)
+          </button>
+        </div>
+
+        <!-- Update Match Outcome -->
+        <div class="bg-dark-950 p-4 rounded-xl border border-dark-800 space-y-3">
+          <h4 data-i18n="record_outcome" class="text-sm font-semibold text-white">Record Official Match Scores</h4>
+          <p data-i18n="record_desc" class="text-xs text-slate-400">Updating a match computes predicted outcomes, compares them with all active user entries, distributes points (+3 exact, +1 outcome), and dynamically updates the Global Leaderboard!</p>
+          
+          <div class="space-y-2">
+            <label data-i18n="choose_match" class="block text-xs text-slate-400">Choose Completed Match</label>
+            <select id="admin-match-select" class="w-full bg-dark-900 text-xs border border-dark-800 rounded-lg p-2.5 focus:outline-none focus:border-gold">
+              <option value="">-- Select Active Match --</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 pt-2">
+            <div>
+              <label id="lbl-teamA" data-i18n="teamA_score" class="block text-xs text-slate-400 mb-1">Team A Score</label>
+              <input id="admin-scoreA" type="number" min="0" placeholder="0" class="w-full text-center bg-dark-900 border border-dark-800 rounded-lg p-2 focus:outline-none focus:border-gold">
+            </div>
+            <div>
+              <label id="lbl-teamB" data-i18n="teamB_score" class="block text-xs text-slate-400 mb-1">Team B Score</label>
+              <input id="admin-scoreB" type="number" min="0" placeholder="0" class="w-full text-center bg-dark-900 border border-dark-800 rounded-lg p-2 focus:outline-none focus:border-gold">
+            </div>
+          </div>
+
+          <button id="btn-submit-result" data-i18n="apply_results" class="w-full mt-3 bg-gold hover:bg-gold-hover text-dark-950 text-xs font-bold py-2 px-4 rounded-lg transition">
+            Apply Official Results & Resolve Points
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Translate Integration Script API -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+  <!-- FIREBASE MODULAR SDK INTEGRATION -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, getDocs, collection, addDoc, query, orderBy, limit, onSnapshot, updateDoc, arrayUnion, increment, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    // -------------------------------------------------------------
+    // REPLACE YOUR FIREBASE CONFIGURATION OBJECT BELOW
+    // -------------------------------------------------------------
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // Initialize Firebase Services
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    // Multi-Language Dictionary Setup (5 Languages: English, Bangla, Spanish, Arabic, French)
+    const translations = {
+      en: {
+        auth_desc: "Predict matches, vote in polls, play live quizzes, and climb the leaderboard with fans worldwide!",
+        auth_btn: "Continue with Google",
+        auth_secured: "Secured by Firebase Authentication",
+        nav_home: "Home",
+        nav_matches: "Matches & Predictions",
+        nav_standings: "Standings",
+        nav_polls: "Polls",
+        nav_fanwall: "Fan Wall",
+        nav_quiz: "Quiz",
+        nav_leaderboard: "Leaderboard",
+        hero_tag: "FIFA World Cup Fan Station",
+        hero_title: "Predict Scores & Dominate the Leaderboard",
+        hero_desc: "Join football fans across the globe. Vote on interactive matches, share banter on the wall, and test your historical expertise.",
+        hero_btn: "Predict Now",
+        user_role: "Global Competitor",
+        stat_points: "Total Points",
+        stat_rank: "Rank",
+        next_match: "Next Match",
+        view_all: "View All",
+        fan_banter: "Fan Banter",
+        wall: "Wall",
+        match_schedule: "Match Schedule & Predictions",
+        match_subtitle: "Lock in your predictions before kickoff! (Exact match = 3pts, Winner/Draw = 1pt)",
+        points_table: "Points Table",
+        points_subtitle: "Official Group Standings. Keep track of the tables as matches conclude.",
+        fan_polls: "Fan Polls",
+        polls_subtitle: "Make your voice heard! Vote once per poll and check out dynamic insights.",
+        active_poll: "Active Poll",
+        total_votes: "total votes",
+        thanks_voting: "Thanks for voting!",
+        fanwall_title: "Fan Wall",
+        fanwall_subtitle: "Live chat room. Share match reactions, predictions, and banter with global fans.",
+        chat_placeholder: "Post a response... Keep it clean!",
+        quiz_title: "World Cup Quiz Challenge",
+        quiz_subtitle: "Test your legendary knowledge. Get points added directly to your Hub ranking (+5 points per answer).",
+        quiz_intro: "Are you a true football expert?",
+        quiz_points: "You will answer 5 trivia questions. Every correct answer earns you 5 points on the Leaderboard. You can repeat it, but points are only rewarded on your highest score!",
+        quiz_start_btn: "Start Quiz Challenge",
+        quiz_timer: "Timer: 15s",
+        quiz_completed: "Challenge Completed!",
+        points_earned: "Points Earned",
+        try_again: "Try Again",
+        leaderboard_title: "Global Leaderboard",
+        leaderboard_subtitle: "Compete with football minds globally. Ranks adjust automatically.",
+        rank: "Rank",
+        user: "User",
+        predictions_made: "Predictions Made",
+        total_score: "Total Points",
+        profile_title: "Your Profile Hub",
+        profile_subtitle: "Track and view your statistics, scores, achievements, and session settings.",
+        logout: "Log Out",
+        summary: "Competitor Summary",
+        predictions_played: "Predictions Played",
+        quiz_highscore: "Quiz High Score",
+        security_status: "Verified Security Status",
+        secure_desc: "Session Securely Authenticated",
+        admin_control: "Admin Control Room",
+        database_init: "Database Initialization",
+        seed_desc: "If your Firebase database is fresh and completely empty, push this seed to instantly mock matches, initial standings tables, and dynamic polls!",
+        seed_btn: "Seed Sample Data (Matches, Stands, Polls)",
+        record_outcome: "Record Official Match Scores",
+        record_desc: "Updating a match computes predicted outcomes, compares them with all active user entries, distributes points (+3 exact, +1 outcome), and dynamically updates the Global Leaderboard!",
+        choose_match: "Choose Completed Match",
+        apply_results: "Apply Official Results & Resolve Points",
+        teamA_score: "Team A Score",
+        teamB_score: "Team B Score"
+      },
+      bn: {
+        auth_desc: "ম্যাচের ফলাফল অনুমান করুন, পোলে ভোট দিন, কুইজ খেলুন এবং বিশ্বজুড়ে ভক্তদের সাথে লিডারবোর্ডের শীর্ষে উঠুন!",
+        auth_btn: "গুগল দিয়ে লগইন করুন",
+        auth_secured: "ফায়ারবেস অথেনটিকেশন দ্বারা সুরক্ষিত",
+        nav_home: "হোম",
+        nav_matches: "ম্যাচ ও প্রেডিকশন",
+        nav_standings: "পয়েন্ট টেবিল",
+        nav_polls: "পোল সমূহ",
+        nav_fanwall: "ফ্যান ওয়াল",
+        nav_quiz: "কুইজ",
+        nav_leaderboard: "লিডারবোর্ড",
+        hero_tag: "ফিফা বিশ্বকাপ ফ্যান স্টেশন",
+        hero_title: "স্কোর প্রেডিক্ট করুন এবং লিডারবোর্ডে আধিপত্য করুন",
+        hero_desc: "বিশ্বজুড়ে ফুটবল ভক্তদের সাথে যোগ দিন। ইন্টারেক্টিভ ম্যাচগুলিতে ভোট দিন এবং আপনার ফুটবল জ্ঞান পরীক্ষা করুন।",
+        hero_btn: "প্রেডিক্ট করুন",
+        user_role: "গ্লোবাল প্রতিযোগী",
+        stat_points: "মোট পয়েন্ট",
+        stat_rank: "র‍্যাংক",
+        next_match: "পরবর্তী ম্যাচ",
+        view_all: "সব দেখুন",
+        fan_banter: "ফ্যানদের আলোচনা",
+        wall: "ওয়াল",
+        match_schedule: "ম্যাচের সময়সূচী এবং প্রেডিকশন",
+        match_subtitle: "খেলা শুরুর আগে আপনার অনুমান লক করুন! (সঠিক স্কোর = ৩ পয়েন্ট, জয়/ড্র অনুমান = ১ পয়েন্ট)",
+        points_table: "পয়েন্টস টেবিল",
+        points_subtitle: "অফিসিয়াল গ্রুপ স্ট্যান্ডিংস। ম্যাচ শেষ হওয়ার সাথে সাথে টেবিল ট্র্যাক করুন।",
+        fan_polls: "ফ্যান পোল",
+        polls_subtitle: "আপনার মতামত জানান! প্রতিটি পোলে একবার ভোট দিন এবং লাইভ ফলাফল দেখুন।",
+        active_poll: "চলতি পোল",
+        total_votes: "মোট ভোট",
+        thanks_voting: "ভোট দেওয়ার জন্য ধন্যবাদ!",
+        fanwall_title: "ফ্যান ওয়াল",
+        fanwall_subtitle: "লাইভ চ্যাট রুম। বিশ্বব্যাপী ভক্তদের সাথে ম্যাচের প্রতিক্রিয়া এবং আলোচনা শেয়ার করুন।",
+        chat_placeholder: "বার্তা লিখুন... শালীনতা বজায় রাখুন!",
+        quiz_title: "বিশ্বকাপ কুইজ চ্যালেঞ্জ",
+        quiz_subtitle: "আপনার ফুটবল জ্ঞান পরীক্ষা করুন। প্রতিটি সঠিক উত্তরের জন্য সরাসরি ৫ পয়েন্ট অর্জন করুন।",
+        quiz_intro: "আপনি কি একজন সত্যিকারের ফুটবল বিশেষজ্ঞ?",
+        quiz_points: "আপনাকে ৫টি প্রশ্নের উত্তর দিতে হবে। প্রতিটি সঠিক উত্তরের জন্য ৫ পয়েন্ট পাবেন। আপনি বারবার চেষ্টা করতে পারেন, তবে সর্বোচ্চ স্কোরটিই যুক্ত হবে!",
+        quiz_start_btn: "কুইজ চ্যালেঞ্জ শুরু করুন",
+        quiz_timer: "সময় বাকি: ১৫ সেকেন্ড",
+        quiz_completed: "চ্যালেঞ্জ সম্পন্ন হয়েছে!",
+        points_earned: "অর্জিত পয়েন্ট",
+        try_again: "আবার চেষ্টা করুন",
+        leaderboard_title: "গ্লোবাল লিডারবোর্ড",
+        leaderboard_subtitle: "বিশ্বব্যাপী ফুটবল বিশেষজ্ঞদের সাথে লড়াই করুন। র‍্যাংক স্বয়ংক্রিয়ভাবে পরিবর্তিত হয়।",
+        rank: "র‍্যাংক",
+        user: "ইউজার",
+        predictions_made: "অনুমান করেছেন",
+        total_score: "মোট পয়েন্ট",
+        profile_title: "আপনার প্রোফাইল হাব",
+        profile_subtitle: "আপনার পরিসংখ্যান, স্কোর, অর্জন এবং সেশন সেটিংস দেখুন।",
+        logout: "লগ আউট",
+        summary: "প্রতিযোগীর সংক্ষিপ্ত বিবরণ",
+        predictions_played: "মোট অনুমান",
+        quiz_highscore: "কুইজ সর্বোচ্চ স্কোর",
+        security_status: "যাচাইকৃত নিরাপত্তা স্থিতি",
+        secure_desc: "আপনার সেশনটি নিরাপদে অথেনটিকেটেড রয়েছে",
+        admin_control: "অ্যাডমিন কন্ট্রোল রুম",
+        database_init: "ডেটাবেস ইনিশিয়ালাইজেশন",
+        seed_desc: "আপনার ফায়ারবেস ডেটাবেস সম্পূর্ণ খালি হলে, ডেমো ম্যাচ, পয়েন্ট টেবিল এবং পোল যোগ করতে এই বাটনটি চাপুন।",
+        seed_btn: "ডেমো ডেটা ইনপুট করুন (ম্যাচ, স্ট্যান্ডিংস, পোল)",
+        record_outcome: "অফিসিয়াল ম্যাচের স্কোর রেকর্ড করুন",
+        record_desc: "ম্যাচের ফলাফল আপডেট করার মাধ্যমে সঠিক অনুমানকারীদের অ্যাকাউন্ট পয়েন্ট যুক্ত হবে এবং লিডারবোর্ড আপডেট হবে।",
+        choose_match: "সম্পন্ন হওয়া ম্যাচটি নির্বাচন করুন",
+        apply_results: "অফিসিয়াল ফলাফল প্রয়োগ করুন",
+        teamA_score: "টিম A স্কোর",
+        teamB_score: "টিম B স্কোর"
+      },
+      es: {
+        auth_desc: "¡Pronostica partidos, vota en encuestas, juega cuestionarios en vivo y sube en la tabla de clasificación con fanáticos de todo el mundo!",
+        auth_btn: "Continuar con Google",
+        auth_secured: "Asegurado por Firebase Authentication",
+        nav_home: "Inicio",
+        nav_matches: "Partidos y Pronósticos",
+        nav_standings: "Clasificación",
+        nav_polls: "Encuestas",
+        nav_fanwall: "Muro de Fans",
+        nav_quiz: "Cuestionario",
+        nav_leaderboard: "Clasificación",
+        hero_tag: "Estación de Fans de la Copa Mundial",
+        hero_title: "Predice Resultados y Domina la Clasificación",
+        hero_desc: "Únete a los fanáticos del fútbol de todo el mundo. Vota en partidos interactivos y pon a prueba tus conocimientos históricos.",
+        hero_btn: "Pronosticar Ahora",
+        user_role: "Competidor Global",
+        stat_points: "Puntos Totales",
+        stat_rank: "Rango",
+        next_match: "Siguiente Partido",
+        view_all: "Ver Todo",
+        fan_banter: "Banter de Fans",
+        wall: "Muro",
+        match_schedule: "Calendario de Partidos y Pronósticos",
+        match_subtitle: "¡Asegura tus pronósticos antes del silbatazo inicial! (Resultado exacto = 3pts, Ganador/Empate = 1pt)",
+        points_table: "Tabla de Puntos",
+        points_subtitle: "Posiciones Oficiales del Grupo. Sigue las tablas a medida que concluyen los partidos.",
+        fan_polls: "Encuestas de Fans",
+        polls_subtitle: "¡Haz oír tu voz! Vota una vez por encuesta y revisa los resultados en vivo.",
+        active_poll: "Encuesta Activa",
+        total_votes: "votos totales",
+        thanks_voting: "¡Gracias por votar!",
+        fanwall_title: "Muro de Fans",
+        fanwall_subtitle: "Sala de chat en vivo. Comparte reacciones de partidos con fanáticos de todo el mundo.",
+        chat_placeholder: "Publica una respuesta... ¡Mantén el respeto!",
+        quiz_title: "Desafío de Cuestionario Mundialista",
+        quiz_subtitle: "Pon a prueba tus conocimientos. Obtén puntos agregados directamente a tu ranking (+5 puntos por respuesta).",
+        quiz_intro: "¿Eres un verdadero experto en fútbol?",
+        quiz_points: "Responderás 5 preguntas. Cada respuesta correcta te otorga 5 puntos. ¡Puedes repetirlo, pero solo se premiará tu puntaje más alto!",
+        quiz_start_btn: "Iniciar Desafío",
+        quiz_timer: "Tiempo: 15s",
+        quiz_completed: "¡Desafío Completado!",
+        points_earned: "Puntos Ganados",
+        try_again: "Intentar de Nuevo",
+        leaderboard_title: "Clasificación Global",
+        leaderboard_subtitle: "Compite con mentes futbolísticas de todo el mundo. Los rangos se actualizan automáticamente.",
+        rank: "Rango",
+        user: "Usuario",
+        predictions_made: "Pronósticos Hechos",
+        total_score: "Puntos Totales",
+        profile_title: "Tu Perfil",
+        profile_subtitle: "Sigue tus estadísticas, puntajes, logros y configuraciones de sesión.",
+        logout: "Cerrar Sesión",
+        summary: "Resumen del Competidor",
+        predictions_played: "Pronósticos Jugados",
+        quiz_highscore: "Puntaje Máximo de Cuestionario",
+        security_status: "Estado de Seguridad Verificado",
+        secure_desc: "Sesión Autenticada de Forma Segura",
+        admin_control: "Sala de Control del Administrador",
+        database_init: "Inicialización de la Base de Datos",
+        seed_desc: "Si su base de datos de Firebase está completamente vacía, presione este botón para simular partidos, tablas de clasificación y encuestas inmediatamente.",
+        seed_btn: "Sembrar Datos de Ejemplo (Partidos, Tablas, Encuestas)",
+        record_outcome: "Registrar Resultados Oficiales",
+        record_desc: "¡Actualizar un partido calcula los resultados pronosticados, distribuye puntos (+3 exacto, +1 resultado) y actualiza la clasificación!",
+        choose_match: "Elegir Partido Completado",
+        apply_results: "Aplicar Resultados Oficiales y Resolver Puntos",
+        teamA_score: "Puntuación de Equipo A",
+        teamB_score: "Puntuación de Equipo B"
+      },
+      ar: {
+        auth_desc: "توقع المباريات، وصوّت في الاستطلاعات، والعب الاختبارات المباشرة، وتصدر جدول الترتيب مع المشجعين في جميع أنحاء العالم!",
+        auth_btn: "المتابعة باستخدام Google",
+        auth_secured: "مؤمن بواسطة مصادقة Firebase",
+        nav_home: "الرئيسية",
+        nav_matches: "المباريات والتوقعات",
+        nav_standings: "الترتيب",
+        nav_polls: "الاستطلاعات",
+        nav_fanwall: "جدار المشجعين",
+        nav_quiz: "الاختبار",
+        nav_leaderboard: "المتصدرون",
+        hero_tag: "محطة مشجعي كأس العالم",
+        hero_title: "توقع النتائج وتصدر جدول الترتيب",
+        hero_desc: "انضم إلى مشجعي كرة القدم حول العالم. صوّت في المباريات التفاعلية واختبر معلوماتك التاريخية.",
+        hero_btn: "توقع الآن",
+        user_role: "منافس عالمي",
+        stat_points: "إجمالي النقاط",
+        stat_rank: "الترتيب",
+        next_match: "المباراة القادمة",
+        view_all: "عرض الكل",
+        fan_banter: "مزاح المشجعين",
+        wall: "الجدار",
+        match_schedule: "جدول المباريات والتوقعات",
+        match_subtitle: "سجّل توقعاتك قبل انطلاق المباراة! (النتيجة الصحيحة = 3 نقاط، الفائز/التعادل = نقطة واحدة)",
+        points_table: "جدول النقاط",
+        points_subtitle: "ترتيب المجموعات الرسمي. تابع الجداول بمجرد انتهاء المباريات.",
+        fan_polls: "استطلاعات المشجعين",
+        polls_subtitle: "اجعل صوتك مسموعاً! صوّت مرة واحدة لكل استطلاع وشاهد النتائج مباشرة.",
+        active_poll: "الاستطلاع النشط",
+        total_votes: "إجمالي الأصوات",
+        thanks_voting: "شكراً لتصويتك!",
+        fanwall_title: "جدار المشجعين",
+        fanwall_subtitle: "غرفة دردشة مباشرة. شارك ردود أفعالك حول المباريات والمزاح مع مشجعين عالميين.",
+        chat_placeholder: "اكتب رداً... حافظ على نظافة النقاش!",
+        quiz_title: "تحدي اختبار كأس العالم",
+        quiz_subtitle: "اختبر معلوماتك الأسطورية. احصل على نقاط تضاف مباشرة إلى ترتيبك (+5 نقاط لكل إجابة).",
+        quiz_intro: "هل أنت خبير كرة قدم حقيقي؟",
+        quiz_points: "سوف تجيب على 5 أسئلة. كل إجابة صحيحة تمنحك 5 نقاط. يمكنك المحاولة مجدداً ولكن يتم احتساب أعلى نتيجة فقط!",
+        quiz_start_btn: "بدء التحدي",
+        quiz_timer: "الوقت المتبقي: 15 ثانية",
+        quiz_completed: "اكتمل التحدي!",
+        points_earned: "النقاط المكتسبة",
+        try_again: "حاول مرة أخرى",
+        leaderboard_title: "قائمة المتصدرين العالمية",
+        leaderboard_subtitle: "نافس عقول كرة القدم على مستوى العالم. يتم تحديث الترتيب تلقائياً.",
+        rank: "الترتيب",
+        user: "المستخدم",
+        predictions_made: "التوقعات المسجلة",
+        total_score: "إجمالي النقاط",
+        profile_title: "ملفك الشخصي",
+        profile_subtitle: "تتبع واعرض إحصائياتك ونقاطك وإنجازاتك وإعدادات الجلسة.",
+        logout: "تسجيل الخروج",
+        summary: "ملخص المنافس",
+        predictions_played: "التوقعات الملعوبة",
+        quiz_highscore: "أعلى نتيجة في الاختبار",
+        security_status: "حالة أمان موثقة",
+        secure_desc: "تمت المصادقة على الجلسة بشكل آمن",
+        admin_control: "غرفة تحكم المشرف",
+        database_init: "تهيئة قاعدة البيانات",
+        seed_desc: "إذا كانت قاعدة بيانات Firebase فارغة تماماً، اضغط هنا لتهيئة المباريات وجداول الترتيب والاستطلاعات فوراً!",
+        seed_btn: "توليد بيانات عشوائية (المباريات، الترتيب، الاستطلاعات)",
+        record_outcome: "تسجيل نتائج المباريات الرسمية",
+        record_desc: "تحديث المباراة يقوم بحساب التوقعات وتوزيع النقاط وتحديث قائمة المتصدرين العالمية تلقائياً!",
+        choose_match: "اختر المباراة المكتملة",
+        apply_results: "تطبيق النتائج الرسمية وحل النقاط",
+        teamA_score: "نتيجة الفريق أ",
+        teamB_score: "نتيجة الفريق ب"
+      },
+      fr: {
+        auth_desc: "Pronostiquez les matchs, votez dans les sondages, jouez à des quiz en direct et grimpez dans le classement avec des fans du monde entier !",
+        auth_btn: "Continuer avec Google",
+        auth_secured: "Sécurisé par Firebase Authentication",
+        nav_home: "Accueil",
+        nav_matches: "Matchs & Pronostics",
+        nav_standings: "Classement",
+        nav_polls: "Sondages",
+        nav_fanwall: "Mur des Fans",
+        nav_quiz: "Quiz",
+        nav_leaderboard: "Classement",
+        hero_tag: "Station de Fans de la Coupe du Monde",
+        hero_title: "Pronostiquez les Scores & Dominez le Classement",
+        hero_desc: "Rejoignez les fans de football du monde entier. Votez pour les matchs et testez vos connaissances historiques.",
+        hero_btn: "Pronostiquer Maintenant",
+        user_role: "Compétiteur Global",
+        stat_points: "Points Totaux",
+        stat_rank: "Rang",
+        next_match: "Prochain Match",
+        view_all: "Voir Tout",
+        fan_banter: "Banter des Fans",
+        wall: "Mur",
+        match_schedule: "Calendrier des Matchs & Pronostics",
+        match_subtitle: "Enregistrez vos pronostics avant le coup d'envoi ! (Score exact = 3pts, Vainqueur/Nul = 1pt)",
+        points_table: "Tableau des Points",
+        points_subtitle: "Classement Officiel du Groupe. Suivez les tableaux au fur et à mesure que les matchs se terminent.",
+        fan_polls: "Sondages des Fans",
+        polls_subtitle: "Faites entendre votre voix ! Votez une fois par sondage et consultez les résultats en direct.",
+        active_poll: "Sondage Actif",
+        total_votes: "votes totaux",
+        thanks_voting: "Merci pour votre vote !",
+        fanwall_title: "Mur des Fans",
+        fanwall_subtitle: "Salon de discussion en direct. Partagez vos réactions sur les matchs avec des fans du monde entier.",
+        chat_placeholder: "Publier un message... Restez respectueux !",
+        quiz_title: "Défi Quiz de la Coupe du Monde",
+        quiz_subtitle: "Testez vos connaissances légendaires. Obtenez des points ajoutés directement à votre classement (+5 points par réponse).",
+        quiz_intro: "Êtes-vous un véritable expert du football ?",
+        quiz_points: "Vous répondrez à 5 questions. Chaque bonne réponse vous rapporte 5 points. Vous pouvez réessayer, mais seul votre score le plus élevé sera récompensé !",
+        quiz_start_btn: "Commencer le Défi",
+        quiz_timer: "Temps: 15s",
+        quiz_completed: "Défi Terminé !",
+        points_earned: "Points Gagnés",
+        try_again: "Réessayer",
+        leaderboard_title: "Classement Mondial",
+        leaderboard_subtitle: "Affrontez les passionnés de football du monde entier. Les classements se mettent à jour automatiquement.",
+        rank: "Rang",
+        user: "Utilisateur",
+        predictions_made: "Pronostics Réalisés",
+        total_score: "Points Totaux",
+        profile_title: "Votre Profil",
+        profile_subtitle: "Suivez vos statistiques, scores, réalisations et paramètres de session.",
+        logout: "Se Déconnecter",
+        summary: "Résumé du Compétiteur",
+        predictions_played: "Pronostics Joués",
+        quiz_highscore: "Meilleur Score au Quiz",
+        security_status: "Statut de Sécurité Vérifié",
+        secure_desc: "Session Authentifiée de Manière Sécurisée",
+        admin_control: "Salle de Contrôle Administrateur",
+        database_init: "Initialisation de la Base de Données",
+        seed_desc: "Si votre base de données Firebase est vide, appuyez sur ce bouton pour générer instantanément des matchs, des classements et des sondages !",
+        seed_btn: "Générer des Données d'Exemple (Matchs, Stands, Sondages)",
+        record_outcome: "Enregistrer les Scores Officiels",
+        record_desc: "Mettre à jour un match calcule les pronostics des utilisateurs, distribue les points (+3 exact, +1 résultat) et met à jour le classement !",
+        choose_match: "Choisir un Match Terminé",
+        apply_results: "Appliquer les Résultats Officiels & Résoudre les Points",
+        teamA_score: "Score de l'Équipe A",
+        teamB_score: "Score de l'Équipe B"
+      }
+    };
+
+    let currentLang = localStorage.getItem('hub_lang') || 'en';
+
+    // Application Language Switcher Logic
+    function applyTranslations(lang) {
+      currentLang = lang;
+      localStorage.setItem('hub_lang', lang);
+      document.getElementById('lang-selector').value = lang;
+
+      // Handle RTL Alignment for Arabic
+      if (lang === 'ar') {
+        document.body.dir = 'rtl';
+      } else {
+        document.body.dir = 'ltr';
+      }
+
+      // Translate all static data elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang] && translations[lang][key]) {
+          if (el.tagName === 'INPUT') {
+            el.placeholder = translations[lang][key];
+          } else {
+            el.textContent = translations[lang][key];
+          }
+        }
+      });
+    }
+
+    document.getElementById('lang-selector').addEventListener('change', (e) => {
+      applyTranslations(e.target.value);
+    });
+
+    // Application Global State variables
+    let currentUser = null;
+    let usersList = [];
+    let matchesListGlobal = [];
+
+    // Local Quiz Bank (Submits highest outcome score dynamically to DB!)
+    const quizBank = [
+      {
+        question: "Which nation has won the most FIFA World Cup titles?",
+        options: ["Germany", "Brazil", "Italy", "Argentina"],
+        answer: 1 // Brazil
+      },
+      {
+        question: "Who is the top goalscorer in FIFA World Cup history?",
+        options: ["Miroslav Klose", "Ronaldo", "Pelé", "Lionel Messi"],
+        answer: 0 // Miroslav Klose
+      },
+      {
+        question: "Which tournament edition first introduced the Video Assistant Referee (VAR)?",
+        options: ["Brazil 2014", "Russia 2018", "Qatar 2022", "Germany 2006"],
+        answer: 1 // Russia 2018
+      },
+      {
+        question: "Only two nations have won back-to-back World Cups. One is Brazil, who is the other?",
+        options: ["Argentina", "Uruguay", "France", "Italy"],
+        answer: 3 // Italy
+      },
+      {
+        question: "Which player won the Golden Ball award at the 2014 World Cup in Brazil?",
+        options: ["James Rodríguez", "Thomas Müller", "Lionel Messi", "Arjen Robben"],
+        answer: 2 // Lionel Messi
+      }
+    ];
+
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let quizTimerInterval = null;
+    let quizTimeLeft = 15;
+
+    // --- Dom Elements ---
+    const dom = {
+      authScreen: document.getElementById('auth-screen'),
+      appLayout: document.getElementById('app-layout'),
+      btnLogin: document.getElementById('btn-login'),
+      btnLogout: document.getElementById('btn-logout'),
+      userAvatar: document.getElementById('user-avatar'),
+      userDisplayName: document.getElementById('user-display-name'),
+      adminSeedBtn: document.getElementById('admin-seed-btn'),
+      adminModal: document.getElementById('admin-modal'),
+      btnSeedDb: document.getElementById('btn-seed-db'),
+      btnSubmitResult: document.getElementById('btn-submit-result'),
+      adminMatchSelect: document.getElementById('admin-match-select'),
+      adminScoreA: document.getElementById('admin-scoreA'),
+      adminScoreB: document.getElementById('admin-scoreB'),
+      homeUserAvatar: document.getElementById('home-user-avatar'),
+      homeUserName: document.getElementById('home-user-name'),
+      homeUserPoints: document.getElementById('home-user-points'),
+      homeUserRank: document.getElementById('home-user-rank'),
+      homeFeaturedMatch: document.getElementById('home-featured-match'),
+      homeLatestMessage: document.getElementById('home-latest-message'),
+      matchesList: document.getElementById('matches-list'),
+      standingsContainer: document.getElementById('standings-tables-container'),
+      pollsList: document.getElementById('polls-list'),
+      chatMessages: document.getElementById('chat-messages'),
+      chatForm: document.getElementById('fan-message-form'),
+      chatInput: document.getElementById('chat-input'),
+      quizContainer: document.getElementById('quiz-container'),
+      quizStartView: document.getElementById('quiz-start-view'),
+      quizQuestionView: document.getElementById('quiz-question-view'),
+      quizResultView: document.getElementById('quiz-result-view'),
+      btnStartQuiz: document.getElementById('btn-start-quiz'),
+      btnRestartQuiz: document.getElementById('btn-restart-quiz'),
+      quizCurrentNum: document.getElementById('quiz-current-num'),
+      quizTimer: document.getElementById('quiz-timer'),
+      quizProgressBar: document.getElementById('quiz-progress-bar'),
+      quizQuestionText: document.getElementById('quiz-question-text'),
+      quizOptionsList: document.getElementById('quiz-options-list'),
+      quizScoreText: document.getElementById('quiz-score-text'),
+      quizPointsAdded: document.getElementById('quiz-points-added'),
+      leaderboardRows: document.getElementById('leaderboard-rows'),
+      podiumContainer: document.getElementById('podium-container'),
+      profileCardAvatar: document.getElementById('profile-card-avatar'),
+      profileCardName: document.getElementById('profile-card-name'),
+      profileCardEmail: document.getElementById('profile-card-email'),
+      profileStatsPredictions: document.getElementById('profile-stats-predictions'),
+      profileStatsQuiz: document.getElementById('profile-stats-quiz'),
+      profileStatsPoints: document.getElementById('profile-stats-points')
+    };
+
+    // --- Authentication Flow ---
+    dom.btnLogin.addEventListener('click', async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (error) {
+        console.error("Login failed: ", error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Authentication Failed',
+          text: error.message,
+          background: '#0f1423',
+          color: '#f1f5f9',
+          confirmButtonColor: '#d4af37'
+        });
+      }
+    });
+
+    dom.btnLogout.addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+        window.location.reload();
+      } catch (error) {
+        console.error("Logout failed: ", error);
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        applyTranslations(currentLang); // Initial translation loading on state change
+        
+        // Upsert User in Firestore Database
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+
+        let userData = {
+          uid: user.uid,
+          displayName: user.displayName || 'Anonymous Fan',
+          photoURL: user.photoURL || 'https://images.unsplash.com/photo-1517649763962-0c623066013b',
+          email: user.email,
+          points: 0,
+          predictionsCount: 0,
+          quizHighscore: 0,
+          isAdmin: false
+        };
+
+        if (userSnap.exists()) {
+          userData = userSnap.data();
+          await updateDoc(userRef, {
+            displayName: user.displayName || userData.displayName,
+            photoURL: user.photoURL || userData.photoURL
+          });
+        } else {
+          await setDoc(userRef, userData);
+        }
+
+        // Show Admin panel trigger if verified
+        if (userData.isAdmin) {
+          dom.adminSeedBtn.classList.remove('hidden');
+        }
+
+        // Apply profile visuals
+        dom.userAvatar.src = userData.photoURL;
+        dom.userDisplayName.textContent = userData.displayName.split(' ')[0];
+        
+        // Hide splash screen & show app layout
+        dom.authScreen.classList.add('hidden');
+        dom.appLayout.classList.remove('hidden');
+
+        // Fire database-driven listeners
+        initializeDatabaseListeners();
+        renderHomeStats(userData);
+      } else {
+        dom.authScreen.classList.remove('hidden');
+        dom.appLayout.classList.add('hidden');
+      }
+    });
+
+    // --- Navigation Switching (SPA Routing) ---
+    function switchSection(targetId) {
+      document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`sec-${targetId}`).classList.remove('hidden');
+      
+      // Update Active Navigation Highlight
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.getAttribute('data-target') === targetId) {
+          link.classList.add('active-nav', 'active-nav-mobile');
+        } else {
+          link.classList.remove('active-nav', 'active-nav-mobile');
+        }
+      });
+    }
+    window.switchSection = switchSection; // Make it globally accessible
+
+    document.querySelectorAll('.nav-link').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget.getAttribute('data-target');
+        switchSection(target);
+      });
+    });
+
+    // Toggle Modal
+    function toggleAdminModal(show) {
+      if (show) {
+        dom.adminModal.classList.remove('hidden');
+        populateAdminMatchesDropdown();
+      } else {
+        dom.adminModal.classList.add('hidden');
+      }
+    }
+    window.toggleAdminModal = toggleAdminModal;
+    dom.adminSeedBtn.addEventListener('click', () => toggleAdminModal(true));
+
+    // --- Home View updates ---
+    function renderHomeStats(userData) {
+      dom.homeUserAvatar.src = userData.photoURL;
+      dom.homeUserName.textContent = userData.displayName;
+      dom.homeUserPoints.textContent = userData.points;
+      
+      dom.profileCardAvatar.src = userData.photoURL;
+      dom.profileCardName.textContent = userData.displayName;
+      dom.profileCardEmail.textContent = userData.email;
+      dom.profileStatsPredictions.textContent = userData.predictionsCount || 0;
+      dom.profileStatsQuiz.textContent = `${(userData.quizHighscore || 0) * 20}%`;
+      dom.profileStatsPoints.textContent = userData.points;
+    }
+
+    // --- Realtime / Snapshot Database Listeners ---
+    function initializeDatabaseListeners() {
+      // 1. Leaderboard listener
+      const qUsers = query(collection(db, "users"), orderBy("points", "desc"), limit(20));
+      onSnapshot(qUsers, (snapshot) => {
+        usersList = [];
+        snapshot.forEach((doc) => {
+          usersList.push(doc.data());
+        });
+        renderLeaderboard();
+        
+        // Update user rank on Home dashboard
+        if (currentUser) {
+          const rankIndex = usersList.findIndex(u => u.uid === currentUser.uid);
+          dom.homeUserRank.textContent = rankIndex !== -1 ? `#${rankIndex + 1}` : 'N/A';
+          const userObj = usersList.find(u => u.uid === currentUser.uid);
+          if (userObj) {
+            renderHomeStats(userObj);
+          }
+        }
+      });
+
+      // 2. Chat Wall listener (Ordered by timestamp DESC to layout cleanly)
+      const qChat = query(collection(db, "messages"), orderBy("timestamp", "desc"), limit(40));
+      onSnapshot(qChat, (snapshot) => {
+        dom.chatMessages.innerHTML = '';
+        let messagesArray = [];
+        snapshot.forEach((doc) => {
+          messagesArray.push(doc.data());
+        });
+        
+        if (messagesArray.length > 0) {
+          // Render latest inside home preview widget
+          const latest = messagesArray[0];
+          dom.homeLatestMessage.textContent = `"${latest.text}" — ${latest.displayName.split(' ')[0]}`;
+        }
+
+        messagesArray.forEach((msg) => {
+          const isMe = msg.userId === currentUser.uid;
+          const msgEl = document.createElement('div');
+          msgEl.className = `flex gap-2.5 max-w-[85%] ${isMe ? 'self-end flex-row-reverse' : 'self-start'}`;
+          
+          const timeString = msg.timestamp ? new Date(msg.timestamp.seconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          
+          msgEl.innerHTML = `
+            <img class="w-8 h-8 rounded-full border border-dark-700" src="${msg.photoURL || 'https://images.unsplash.com/photo-1517649763962-0c623066013b'}" alt="">
+            <div>
+              <div class="bg-dark-900 border ${isMe ? 'border-amber-500/30' : 'border-dark-800'} px-3 py-2 rounded-2xl">
+                <div class="text-[10px] font-semibold text-slate-400 mb-0.5">${msg.displayName}</div>
+                <p class="text-sm text-slate-200 leading-snug break-all">${msg.text}</p>
+              </div>
+              <span class="text-[9px] text-slate-500 block px-1.5 mt-0.5 ${isMe ? 'text-right' : 'text-left'}">${timeString}</span>
+            </div>
+          `;
+          dom.chatMessages.appendChild(msgEl);
+        });
+      });
+
+      // 3. Matches and Predictions Loader
+      const qMatches = query(collection(db, "matches"), orderBy("date", "asc"));
+      onSnapshot(qMatches, async (snapshot) => {
+        const matches = [];
+        snapshot.forEach((doc) => {
+          matches.push({ id: doc.id, ...doc.data() });
+        });
+        matchesListGlobal = matches;
+
+        // Fetch current user predictions
+        const qPreds = query(collection(db, "predictions"), where("userId", "==", currentUser.uid));
+        const predSnap = await getDocs(qPreds);
+        const predictionsMap = {};
+        predSnap.forEach(doc => {
+          predictionsMap[doc.data().matchId] = doc.data();
+        });
+
+        renderMatches(matches, predictionsMap);
+        renderHomeMatchWidget(matches);
+      });
+
+      // 4. Standings dynamic load
+      const qStandings = query(collection(db, "standings"), orderBy("points", "desc"));
+      onSnapshot(qStandings, (snapshot) => {
+        const standings = [];
+        snapshot.forEach((doc) => {
+          standings.push({ id: doc.id, ...doc.data() });
+        });
+        renderStandings(standings);
+      });
+
+      // 5. Polls dynamic load
+      const qPolls = query(collection(db, "polls"));
+      onSnapshot(qPolls, (snapshot) => {
+        const polls = [];
+        snapshot.forEach((doc) => {
+          polls.push({ id: doc.id, ...doc.data() });
+        });
+        renderPolls(polls);
+      });
+    }
+
+    // --- Render Functions ---
+
+    // 1. Matches Schedule & Prediction Game Logic
+    function renderMatches(matches, predictionsMap) {
+      dom.matchesList.innerHTML = '';
+      if (matches.length === 0) {
+        dom.matchesList.innerHTML = `<div class="col-span-full py-12 text-center text-slate-500 bg-dark-900 border border-dark-800 rounded-2xl">No tournament schedule entries found in database. Check Admin configuration to seed matches.</div>`;
+        return;
+      }
+
+      matches.forEach(match => {
+        const hasPrediction = predictionsMap[match.id];
+        const isCompleted = match.status === 'completed';
+        
+        let predictionStatusHtml = '';
+        if (isCompleted) {
+          const outcome = hasPrediction ? (hasPrediction.status || 'Resolved') : 'No Prediction';
+          const outcomeColor = outcome === 'correct' ? 'text-emerald-400 bg-emerald-950/40 border border-emerald-800' : 'text-slate-400 bg-dark-950/40 border border-dark-800';
+          predictionStatusHtml = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${outcomeColor}">${outcome === 'correct' ? 'Perfect (+3 pts)' : outcome === 'outcome-correct' ? 'Correct Outcome (+1 pt)' : 'No points earned'}</span>`;
+        }
+
+        const matchDate = new Date(match.date).toLocaleDateString([], { month: 'short', day: 'numeric', weekday: 'short' });
+        const matchCard = document.createElement('div');
+        matchCard.className = `bg-dark-900 border ${isCompleted ? 'border-dark-800/40 opacity-75' : 'border-dark-800'} rounded-2xl p-5 flex flex-col justify-between shadow-md`;
+        
+        matchCard.innerHTML = `
+          <div class="flex justify-between items-center mb-3">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-gold bg-gold/10 px-2 py-0.5 rounded">${match.group || 'Group Stage'}</span>
+            <div class="text-right">
+              <span class="text-xs font-semibold text-slate-300 block">${matchDate} - ${match.time}</span>
+              <span class="text-[10px] text-slate-500 block"><i class="fa-solid fa-location-dot mr-1"></i> ${match.venue}</span>
+            </div>
+          </div>
+
+          <!-- Team Row -->
+          <div class="flex justify-around items-center py-4 bg-dark-950 rounded-xl border border-dark-800 mb-4">
+            <div class="flex flex-col items-center gap-1.5 w-[35%]">
+              <span class="text-3xl">${match.flagA || '🏳️'}</span>
+              <span class="text-sm font-bold text-slate-100 text-center truncate w-full">${match.teamA}</span>
+            </div>
+            
+            <div class="flex flex-col items-center justify-center w-[30%]">
+              ${isCompleted ? `
+                <span class="text-2xl font-black text-white">${match.scoreA} : ${match.scoreB}</span>
+                <span class="text-[10px] uppercase font-bold text-rose-500 tracking-wider mt-1">FT</span>
+              ` : `
+                <span class="text-xs uppercase font-extrabold text-amber-500 tracking-widest animate-pulse">VS</span>
+              `}
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5 w-[35%]">
+              <span class="text-3xl">${match.flagB || '🏳️'}</span>
+              <span class="text-sm font-bold text-slate-100 text-center truncate w-full">${match.teamB}</span>
+            </div>
+          </div>
+
+          <!-- Predictions Action Form -->
+          <div class="mt-auto pt-2 border-t border-dark-800">
+            ${isCompleted ? `
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-slate-500">Your Prediction: <strong class="text-white">${hasPrediction ? `${hasPrediction.predA}-${hasPrediction.predB}` : 'None'}</strong></span>
+                ${predictionStatusHtml}
+              </div>
+            ` : `
+              <form id="form-pred-${match.id}" class="flex items-center justify-between gap-2">
+                <span class="text-xs text-slate-400 font-medium">Predict:</span>
+                <div class="flex items-center gap-1.5">
+                  <input id="pred-A-${match.id}" type="number" min="0" placeholder="0" value="${hasPrediction ? hasPrediction.predA : ''}" class="w-12 text-center bg-dark-950 border border-dark-800 rounded-lg p-1.5 text-xs text-slate-100 focus:outline-none focus:border-gold">
+                  <span class="text-xs text-slate-600 font-bold">:</span>
+                  <input id="pred-B-${match.id}" type="number" min="0" placeholder="0" value="${hasPrediction ? hasPrediction.predB : ''}" class="w-12 text-center bg-dark-950 border border-dark-800 rounded-lg p-1.5 text-xs text-slate-100 focus:outline-none focus:border-gold">
+                </div>
+                <button type="button" onclick="submitPrediction('${match.id}')" class="bg-gold hover:bg-gold-hover text-dark-950 text-xs font-bold px-3 py-1.5 rounded-lg transition duration-200">
+                  ${hasPrediction ? 'Update' : 'Lock In'}
+                </button>
+              </form>
+            `}
+          </div>
+        `;
+        dom.matchesList.appendChild(matchCard);
+      });
+    }
+
+    // Submit Prediction Logic
+    async function submitPrediction(matchId) {
+      const pA = document.getElementById(`pred-A-${matchId}`).value;
+      const pB = document.getElementById(`pred-B-${matchId}`).value;
+
+      if (pA === '' || pB === '') {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Empty Prediction',
+          text: 'Please input predicted scores for both teams.',
+          background: '#0f1423',
+          color: '#f1f5f9',
+          confirmButtonColor: '#d4af37'
+        });
+        return;
+      }
+
+      const scoreA = parseInt(pA);
+      const scoreB = parseInt(pB);
+      const predictionId = `${currentUser.uid}_${matchId}`;
+
+      try {
+        const predRef = doc(db, "predictions", predictionId);
+        const predSnap = await getDoc(predRef);
+        const isNew = !predSnap.exists();
+
+        await setDoc(predRef, {
+          id: predictionId,
+          userId: currentUser.uid,
+          displayName: currentUser.displayName,
+          matchId: matchId,
+          predA: scoreA,
+          predB: scoreB,
+          status: 'pending',
+          pointsEarned: 0
+        }, { merge: true });
+
+        if (isNew) {
+          const userRef = doc(db, "users", currentUser.uid);
+          await updateDoc(userRef, {
+            predictionsCount: increment(1)
+          });
+        }
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Prediction Recorded!',
+          text: 'Your prediction was securely registered.',
+          timer: 1500,
+          showConfirmButton: false,
+          background: '#0f1423',
+          color: '#f1f5f9'
+        });
+      } catch (error) {
+        console.error("Failed saving prediction: ", error);
+      }
+    }
+    window.submitPrediction = submitPrediction;
+
+    // 2. Render Featured Upcoming Match inside Home screen
+    function renderHomeMatchWidget(matches) {
+      const activeMatch = matches.find(m => m.status === 'scheduled');
+      if (!activeMatch) return;
+
+      const mDate = new Date(activeMatch.date).toLocaleDateString([], { month: 'short', day: 'numeric' });
+      dom.homeFeaturedMatch.innerHTML = `
+        <div class="text-[10px] text-slate-400 font-bold mb-1.5 uppercase tracking-wide">${activeMatch.group} • ${mDate} - ${activeMatch.time}</div>
+        <div class="flex items-center justify-around gap-2 mb-2">
+          <span class="text-sm font-bold text-slate-200 truncate max-w-[60px]">${activeMatch.teamA}</span>
+          <span class="text-2xl">${activeMatch.flagA}</span>
+          <span class="text-xs text-gold font-extrabold px-2 py-0.5 bg-gold/10 rounded">VS</span>
+          <span class="text-2xl">${activeMatch.flagB}</span>
+          <span class="text-sm font-bold text-slate-200 truncate max-w-[60px]">${activeMatch.teamB}</span>
+        </div>
+        <button onclick="switchSection('schedule')" class="mt-2 text-xs bg-dark-800 hover:bg-dark-700 py-1.5 px-3 rounded-lg border border-dark-700 font-semibold text-slate-300">Predict Score</button>
+      `;
+    }
+
+    // 3. Render Standings Tables (Points Table)
+    function renderStandings(standings) {
+      dom.standingsContainer.innerHTML = '';
+      if (standings.length === 0) {
+        dom.standingsContainer.innerHTML = `<div class="py-12 text-center text-slate-500 bg-dark-900 border border-dark-800 rounded-2xl">No group standings records found. Check Admin panel to seed standings.</div>`;
+        return;
+      }
+
+      const groups = {};
+      standings.forEach(row => {
+        const gName = row.group || "Group A";
+        if (!groups[gName]) groups[gName] = [];
+        groups[gName].push(row);
+      });
+
+      for (const [groupName, teams] of Object.entries(groups)) {
+        teams.sort((a, b) => b.points - a.points || (b.gf - b.ga) - (a.gf - a.ga));
+
+        const groupDiv = document.createElement('div');
+        groupDiv.className = `bg-dark-900 border border-dark-800 rounded-2xl overflow-hidden shadow-lg`;
+        
+        let tableRowsHtml = '';
+        teams.forEach((team, idx) => {
+          const gd = team.gf - team.ga;
+          tableRowsHtml += `
+            <tr class="border-b border-dark-800/60 hover:bg-dark-950/20 text-sm">
+              <td class="py-3 px-4 font-bold ${idx < 2 ? 'text-emerald-400' : 'text-slate-500'}">${idx + 1}</td>
+              <td class="py-3 px-4 font-bold text-white flex items-center gap-2">
+                <span>${team.flag || '🏳️'}</span>
+                <span>${team.team}</span>
+              </td>
+              <td class="py-3 px-3 text-center text-slate-300">${team.played || 0}</td>
+              <td class="py-3 px-3 text-center text-slate-400 hidden sm:table-cell">${team.won || 0}</td>
+              <td class="py-3 px-3 text-center text-slate-400 hidden sm:table-cell">${team.drawn || 0}</td>
+              <td class="py-3 px-3 text-center text-slate-400 hidden sm:table-cell">${team.lost || 0}</td>
+              <td class="py-3 px-3 text-center text-slate-400 hidden sm:table-cell">${team.gf}:${team.ga}</td>
+              <td class="py-3 px-3 text-center font-semibold text-slate-300">${gd > 0 ? `+${gd}` : gd}</td>
+              <td class="py-3 px-4 text-right font-extrabold text-gold">${team.points || 0}</td>
+            </tr>
+          `;
+        });
+
+        groupDiv.innerHTML = `
+          <div class="bg-dark-950/80 border-b border-dark-800 px-5 py-3.5 flex justify-between items-center">
+            <h3 class="font-extrabold text-white text-md tracking-wider">${groupName.toUpperCase()}</h3>
+            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Top 2 Qualify</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-dark-950/20 border-b border-dark-800 text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">
+                  <th class="py-3 px-4 w-12">#</th>
+                  <th class="py-3 px-4">Nation</th>
+                  <th class="py-3 px-3 text-center w-12">P</th>
+                  <th class="py-3 px-3 text-center w-12 hidden sm:table-cell">W</th>
+                  <th class="py-3 px-3 text-center w-12 hidden sm:table-cell">D</th>
+                  <th class="py-3 px-3 text-center w-12 hidden sm:table-cell">L</th>
+                  <th class="py-3 px-3 text-center w-16 hidden sm:table-cell">GD</th>
+                  <th class="py-3 px-3 text-center w-12">Diff</th>
+                  <th class="py-3 px-4 text-right w-16">Pts</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRowsHtml}
+              </tbody>
+            </table>
+          </div>
+        `;
+        dom.standingsContainer.appendChild(groupDiv);
+      }
+    }
+
+    // 4. Render Polls System
+    function renderPolls(polls) {
+      dom.pollsList.innerHTML = '';
+      if (polls.length === 0) {
+        dom.pollsList.innerHTML = `<div class="col-span-full py-12 text-center text-slate-500 bg-dark-900 border border-dark-800 rounded-2xl">No live polls active. Check back later!</div>`;
+        return;
+      }
+
+      polls.forEach(poll => {
+        const voters = poll.voters || [];
+        const hasVoted = voters.includes(currentUser.uid);
+        const totalVotes = Object.values(poll.options || {}).reduce((sum, val) => sum + val, 0);
+
+        const pollCard = document.createElement('div');
+        pollCard.className = `bg-dark-900 border border-dark-800 rounded-2xl p-5 flex flex-col justify-between shadow-md`;
+        
+        let optionsHtml = '';
+        for (const [option, votes] of Object.entries(poll.options || {})) {
+          const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+          
+          if (hasVoted) {
+            optionsHtml += `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-semibold text-slate-300">
+                  <span>${option}</span>
+                  <span class="text-gold">${pct}% <span class="text-[10px] text-slate-500 font-normal">(${votes} votes)</span></span>
+                </div>
+                <div class="w-full bg-dark-950 h-2.5 rounded-full overflow-hidden border border-dark-800/50">
+                  <div class="bg-gold h-full rounded-full transition-all duration-500" style="width: ${pct}%;"></div>
+                </div>
+              </div>
+            `;
+          } else {
+            optionsHtml += `
+              <button onclick="castVote('${poll.id}', '${option}')" class="w-full text-left text-xs bg-dark-950 hover:bg-dark-850 hover:border-gold/50 text-slate-300 hover:text-white border border-dark-800 py-3 px-4 rounded-xl font-medium transition duration-200">
+                ${option}
+              </button>
+            `;
+          }
+        }
+
+        pollCard.innerHTML = `
+          <div>
+            <div class="flex justify-between items-center mb-4">
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-crimson/20 text-rose-300 px-2 py-0.5 rounded border border-rose-900/40">Active Poll</span>
+              <span class="text-xs text-slate-500 font-semibold flex items-center gap-1"><i class="fa-solid fa-users"></i> ${totalVotes} total votes</span>
+            </div>
+            <h3 class="text-md font-bold text-white mb-4 leading-snug">${poll.question}</h3>
+            <div class="space-y-3">
+              ${optionsHtml}
+            </div>
+          </div>
+          ${hasVoted ? `
+            <div class="mt-4 pt-3 border-t border-dark-800 flex items-center gap-1.5 text-[10px] text-emerald-500 font-bold uppercase tracking-wider">
+              <i class="fa-solid fa-circle-check"></i> Thanks for voting!
+            </div>
+          ` : ''}
+        `;
+        dom.pollsList.appendChild(pollCard);
+      });
+    }
+
+    // Cast vote trigger
+    async function castVote(pollId, optionName) {
+      try {
+        const pollRef = doc(db, "polls", pollId);
+        await updateDoc(pollRef, {
+          [`options.${optionName}`]: increment(1),
+          voters: arrayUnion(currentUser.uid)
+        });
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Vote Cast!',
+          text: 'Your selection was saved dynamically.',
+          timer: 1500,
+          showConfirmButton: false,
+          background: '#0f1423',
+          color: '#f1f5f9'
+        });
+      } catch (error) {
+        console.error("Failed to vote: ", error);
+      }
+    }
+    window.castVote = castVote;
+
+    // 5. Render Leaderboard Rankings
+    function renderLeaderboard() {
+      dom.leaderboardRows.innerHTML = '';
+      dom.podiumContainer.innerHTML = '';
+
+      if (usersList.length === 0) return;
+
+      const top3 = usersList.slice(0, 3);
+      const podiumOrder = [];
+      if (top3[1]) podiumOrder.push({ ...top3[1], rank: 2 });
+      if (top3[0]) podiumOrder.push({ ...top3[0], rank: 1 });
+      if (top3[2]) podiumOrder.push({ ...top3[2], rank: 3 });
+
+      podiumOrder.forEach(user => {
+        const hHeight = user.rank === 1 ? 'h-36' : user.rank === 2 ? 'h-28' : 'h-24';
+        const color = user.rank === 1 ? 'bg-amber-500' : user.rank === 2 ? 'bg-slate-400' : 'bg-amber-700';
+        const border = user.rank === 1 ? 'border-amber-500' : user.rank === 2 ? 'border-slate-400' : 'border-amber-700';
+        
+        const podEl = document.createElement('div');
+        podEl.className = `flex flex-col items-center flex-1 z-10`;
+        podEl.innerHTML = `
+          <div class="relative mb-2 flex flex-col items-center">
+            <img class="w-12 h-12 md:w-16 md:h-16 rounded-full border-2 ${border} shadow-lg" src="${user.photoURL}" alt="">
+            <span class="absolute -bottom-1 bg-dark-950 border ${border} text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center text-white shadow-md">${user.rank}</span>
+          </div>
+          <span class="text-xs font-bold text-white text-center truncate w-full max-w-[80px]">${user.displayName.split(' ')[0]}</span>
+          <span class="text-[10px] font-extrabold text-gold">${user.points} pts</span>
+          <div class="w-full ${hHeight} ${color}/10 border-t-2 ${border} rounded-t-xl mt-2 flex items-center justify-center">
+            <i class="fa-solid fa-medal ${user.rank === 1 ? 'text-amber-500' : user.rank === 2 ? 'text-slate-400' : 'text-amber-700'} text-2xl"></i>
+          </div>
+        `;
+        dom.podiumContainer.appendChild(podEl);
+      });
+
+      usersList.forEach((user, idx) => {
+        const row = document.createElement('tr');
+        row.className = `border-b border-dark-800/50 hover:bg-dark-950/20 text-sm ${user.uid === currentUser.uid ? 'bg-amber-500/5' : ''}`;
+        
+        let medalHtml = `<span class="font-bold text-slate-500">${idx + 1}</span>`;
+        if (idx === 0) medalHtml = `<i class="fa-solid fa-medal text-amber-500 text-lg"></i>`;
+        else if (idx === 1) medalHtml = `<i class="fa-solid fa-medal text-slate-400 text-lg"></i>`;
+        else if (idx === 2) medalHtml = `<i class="fa-solid fa-medal text-amber-700 text-lg"></i>`;
+
+        row.innerHTML = `
+          <td class="py-3.5 px-4 font-bold text-center w-12">${medalHtml}</td>
+          <td class="py-3.5 px-4 flex items-center gap-3 font-semibold text-slate-100">
+            <img class="w-8 h-8 rounded-full border border-dark-700" src="${user.photoURL}" alt="">
+            <span class="truncate max-w-[150px]">${user.displayName} ${user.uid === currentUser.uid ? '<span class="text-[9px] text-gold border border-gold/30 rounded px-1 ml-1 font-bold">YOU</span>' : ''}</span>
+          </td>
+          <td class="py-3.5 px-4 text-center text-slate-400 font-medium">${user.predictionsCount || 0}</td>
+          <td class="py-3.5 px-4 text-right font-extrabold text-gold">${user.points || 0}</td>
+        `;
+        dom.leaderboardRows.appendChild(row);
+      });
+    }
+
+    // 6. Fan Wall real-time Message Posting logic
+    dom.chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const txt = dom.chatInput.value.trim();
+      if (!txt) return;
+
+      dom.chatInput.value = '';
+
+      try {
+        await addDoc(collection(db, "messages"), {
+          userId: currentUser.uid,
+          displayName: currentUser.displayName,
+          photoURL: currentUser.photoURL,
+          text: txt,
+          timestamp: new Date()
+        });
+      } catch (error) {
+        console.error("Message write error: ", error);
+      }
+    });
+
+    // --- Quiz Interactive Engine ---
+    dom.btnStartQuiz.addEventListener('click', startQuizChallenge);
+    dom.btnRestartQuiz.addEventListener('click', startQuizChallenge);
+
+    function startQuizChallenge() {
+      currentQuizIndex = 0;
+      quizScore = 0;
+      dom.quizStartView.classList.add('hidden');
+      dom.quizResultView.classList.add('hidden');
+      dom.quizQuestionView.classList.remove('hidden');
+      showQuizQuestion();
+    }
+
+    function showQuizQuestion() {
+      clearInterval(quizTimerInterval);
+      
+      const q = quizBank[currentQuizIndex];
+      dom.quizCurrentNum.textContent = currentQuizIndex + 1;
+      dom.quizQuestionText.textContent = q.question;
+      dom.quizProgressBar.style.width = `${((currentQuizIndex + 1) / quizBank.length) * 100}%`;
+
+      dom.quizOptionsList.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const optBtn = document.createElement('button');
+        optBtn.className = "w-full text-left text-sm bg-dark-950 hover:bg-dark-850 hover:border-gold border border-dark-800 py-3.5 px-4 rounded-xl font-medium transition duration-150 text-slate-200";
+        optBtn.textContent = opt;
+        optBtn.addEventListener('click', () => handleQuizAnswer(idx));
+        dom.quizOptionsList.appendChild(optBtn);
+      });
+
+      quizTimeLeft = 15;
+      dom.quizTimer.textContent = `Timer: ${quizTimeLeft}s`;
+      dom.quizTimer.className = "text-gold font-bold";
+
+      quizTimerInterval = setInterval(() => {
+        quizTimeLeft--;
+        dom.quizTimer.textContent = `Timer: ${quizTimeLeft}s`;
+        if (quizTimeLeft <= 5) {
+          dom.quizTimer.className = "text-red-500 font-bold animate-pulse";
+        }
+        if (quizTimeLeft <= 0) {
+          clearInterval(quizTimerInterval);
+          handleQuizAnswer(-1);
+        }
+      }, 1000);
+    }
+
+    function handleQuizAnswer(selectedIdx) {
+      clearInterval(quizTimerInterval);
+      const correctIdx = quizBank[currentQuizIndex].answer;
+
+      const buttons = dom.quizOptionsList.querySelectorAll('button');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === correctIdx) {
+          btn.className = "w-full text-left text-sm bg-emerald-950 border border-emerald-500 text-emerald-200 py-3.5 px-4 rounded-xl font-bold";
+        } else if (idx === selectedIdx) {
+          btn.className = "w-full text-left text-sm bg-rose-950 border border-rose-500 text-rose-200 py-3.5 px-4 rounded-xl font-bold";
+        } else {
+          btn.className = "w-full text-left text-sm bg-dark-950 border border-dark-800/30 text-slate-500 py-3.5 px-4 rounded-xl";
+        }
+      });
+
+      if (selectedIdx === correctIdx) {
+        quizScore++;
+      }
+
+      setTimeout(() => {
+        currentQuizIndex++;
+        if (currentQuizIndex < quizBank.length) {
+          showQuizQuestion();
+        } else {
+          resolveQuizOutcome();
+        }
+      }, 1500);
+    }
+
+    async function resolveQuizOutcome() {
+      dom.quizQuestionView.classList.add('hidden');
+      dom.quizResultView.classList.remove('hidden');
+      dom.quizScoreText.textContent = `You scored ${quizScore} out of ${quizBank.length} correct.`;
+      
+      const potentialPoints = quizScore * 5;
+      dom.quizPointsAdded.textContent = `+${potentialPoints} Points`;
+
+      try {
+        const userRef = doc(db, "users", currentUser.uid);
+        const userSnap = await getDoc(userRef);
+        const currentData = userSnap.data();
+        const currentQuizHigh = currentData.quizHighscore || 0;
+        
+        if (quizScore > currentQuizHigh) {
+          const additionalScorePoints = (quizScore - currentQuizHigh) * 5;
+          await updateDoc(userRef, {
+            quizHighscore: quizScore,
+            points: increment(additionalScorePoints)
+          });
+          dom.quizPointsAdded.textContent = `+${additionalScorePoints} Points (New Highscore!)`;
+        } else {
+          dom.quizPointsAdded.textContent = `+0 Points (Keep trying for highscore)`;
+        }
+      } catch (err) {
+        console.error("Quiz score save failure: ", err);
+      }
+    }
+
+    // --- Admin Dashboard Tools ---
+    function populateAdminMatchesDropdown() {
+      dom.adminMatchSelect.innerHTML = '<option value="">-- Select Active Match --</option>';
+      matchesListGlobal.forEach(m => {
+        if (m.status === 'scheduled') {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = `${m.teamA} vs ${m.teamB} (${m.group})`;
+          dom.adminMatchSelect.appendChild(opt);
+        }
+      });
+    }
+
+    dom.adminMatchSelect.addEventListener('change', () => {
+      const selectedId = dom.adminMatchSelect.value;
+      const m = matchesListGlobal.find(x => x.id === selectedId);
+      if (m) {
+        document.getElementById('lbl-teamA').textContent = `${m.teamA} Score`;
+        document.getElementById('lbl-teamB').textContent = `${m.teamB} Score`;
+      }
+    });
+
+    dom.btnSubmitResult.addEventListener('click', async () => {
+      const matchId = dom.adminMatchSelect.value;
+      const scoreAVal = dom.adminScoreA.value;
+      const scoreBVal = dom.adminScoreB.value;
+
+      if (!matchId || scoreAVal === '' || scoreBVal === '') {
+        Swal.fire({ icon: 'warning', title: 'Admin Error', text: 'Provide all scores and select a match.' });
+        return;
+      }
+
+      const scoreA = parseInt(scoreAVal);
+      const scoreB = parseInt(scoreBVal);
+
+      try {
+        Swal.fire({
+          title: 'Computing Points...',
+          text: 'Determining correct predictions, awarding points, and updating rankings.',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        const matchRef = doc(db, "matches", matchId);
+        await updateDoc(matchRef, {
+          status: 'completed',
+          scoreA: scoreA,
+          scoreB: scoreB
+        });
+
+        let officialOutcome = 'draw';
+        if (scoreA > scoreB) officialOutcome = 'winA';
+        else if (scoreB > scoreA) officialOutcome = 'winB';
+
+        const qPreds = query(collection(db, "predictions"), where("matchId", "==", matchId));
+        const predSnap = await getDocs(qPreds);
+        const batch = writeBatch(db);
+
+        for (const pDoc of predSnap.docs) {
+          const pData = pDoc.data();
+          let points = 0;
+          let status = 'incorrect';
+
+          if (pData.predA === scoreA && pData.predB === scoreB) {
+            points = 3;
+            status = 'correct';
+          } else {
+            let predictedOutcome = 'draw';
+            if (pData.predA > pData.predB) predictedOutcome = 'winA';
+            else if (pData.predB > pData.predA) predictedOutcome = 'winB';
+
+            if (predictedOutcome === officialOutcome) {
+              points = 1;
+              status = 'outcome-correct';
+            }
+          }
+
+          batch.update(doc(db, "predictions", pDoc.id), {
+            status: status,
+            pointsEarned: points
+          });
+
+          if (points > 0) {
+            batch.update(doc(db, "users", pData.userId), {
+              points: increment(points)
+            });
+          }
+        }
+
+        await batch.commit();
+        toggleAdminModal(false);
+        
+        Swal.fire({
+          icon: 'success',
+          title: 'Result Logged!',
+          text: 'Match resolved, user predictions verified, and rankings adjusted successfully.'
+        });
+      } catch (err) {
+        console.error("Resolve Match error: ", err);
+        Swal.fire({ icon: 'error', title: 'Fatal error', text: err.message });
+      }
+    });
+
+    // Seed Mock DB helper
+    dom.btnSeedDb.addEventListener('click', async () => {
+      try {
+        Swal.fire({
+          title: 'Initializing Seed Data...',
+          text: 'Populating match structures, group standing records, and polls...',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        const batch = writeBatch(db);
+
+        // 1. Set Matches
+        const matchesRef = collection(db, "matches");
+        const matches = [
+          { teamA: "Argentina", flagA: "🇦🇷", teamB: "France", flagB: "🇫🇷", date: "2026-06-12", time: "18:00", venue: "MetLife Stadium", group: "Group A", status: "scheduled", scoreA: 0, scoreB: 0 },
+          { teamA: "Brazil", flagA: "🇧🇷", teamB: "Germany", flagB: "🇩🇪", date: "2026-06-13", time: "21:00", venue: "SoFi Stadium", group: "Group B", status: "scheduled", scoreA: 0, scoreB: 0 },
+          { teamA: "Spain", flagA: "🇪🇸", teamB: "England", flagB: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", date: "2026-06-14", time: "15:00", venue: "Azteca Stadium", group: "Group C", status: "scheduled", scoreA: 0, scoreB: 0 }
+        ];
+        matches.forEach(m => {
+          const docRef = doc(matchesRef);
+          batch.set(docRef, m);
+        });
+
+        // 2. Set Standings
+        const standingsRef = collection(db, "standings");
+        const standings = [
+          { team: "Argentina", flag: "🇦🇷", group: "Group A", played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, points: 0 },
+          { team: "France", flag: "🇫🇷", group: "Group A", played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, points: 0 },
+          { team: "Brazil", flag: "🇧🇷", group: "Group B", played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, points: 0 },
+          { team: "Germany", flag: "🇩🇪", group: "Group B", played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, points: 0 }
+        ];
+        standings.forEach(s => {
+          const docRef = doc(standingsRef);
+          batch.set(docRef, s);
+        });
+
+        // 3. Set Active Poll
+        const pollsRef = collection(db, "polls");
+        const poll = {
+          question: "Who will claim the FIFA World Cup Golden Ball in this tournament?",
+          options: {
+            "Kylian Mbappé": 12,
+            "Erling Haaland": 8,
+            "Jude Bellingham": 15,
+            "Vinícius Júnior": 9
+          },
+          voters: []
+        };
+        const pollDocRef = doc(pollsRef);
+        batch.set(pollDocRef, poll);
+
+        await batch.commit();
+        toggleAdminModal(false);
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Database Populated!',
+          text: 'Database successfully initialized. Re-render completed!'
+        });
+      } catch (err) {
+        console.error("Database seed failed: ", err);
+        Swal.fire({ icon: 'error', title: 'Fatal error', text: err.message });
+      }
+    });
+
+  </script>
+</body>
+</html>
